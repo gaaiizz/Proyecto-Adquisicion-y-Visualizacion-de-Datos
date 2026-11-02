@@ -1,0 +1,396 @@
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+import pandas as pd 
+
+st.set_page_config(
+    page_title='Rendimiento de Jugadores Clave', 
+    layout='wide'
+    ) # Setting the streamlit page 
+
+st.title('Análisis 2: Rendimiento de Jugadores Clave') # Setting the title of the page
+
+tab4, tab5, tab6, tab7, tab8 = st.tabs([
+    'Gráfico de Dispersión',
+    'Gráfico de barras',
+    'Gráfico de Burbuja',
+    'Gráfico de Caja', 
+    'Gráfico intervención arbitral'
+]) # Creating a tab for each graphic
+
+def bubble_graphic(players:pd.DataFrame) -> None:
+
+    '''
+    PEGA UNA PANTALLAZO EN BLANCO AL HACER UN SEGUNDO FILTRAD O Y NO SE PORQUE
+    '''
+    
+    global tab6
+    
+    '''
+    Generates a bubble graphic that relates minutes played,
+    mean calification and market value. It also provides the option
+    of visualizing by national team and by postion
+
+    input:
+        - player: pd.DataFrame
+
+    return:
+        - None
+    '''
+    players_copy = players.copy()
+
+    players_copy['valor_mercado'] = players_copy['valor_mercado'].astype('str')
+    players_copy['valor_mercado'] = players_copy['valor_mercado'].str.replace(',', '.')
+    players_copy['valor_mercado'] = players_copy['valor_mercado'].astype('float')
+    players_copy['marcado'] = players_copy['goles'].apply(lambda x: 'Sí' if x > 0 else 'No')
+
+    players_copy.reset_index(inplace=True)
+    players_copy.dropna(subset=['valor_mercado', 'seleccion_nacional', 'posicion', 'goles', 'calificacion_media', 'minutos_jugados'], inplace=True)
+
+    with tab6: 
+        st.header('Gráfico de Burbuja para jugadores destacados')
+        st.markdown('Correlación entre minutos jugados, calificación media y valor de mercado')
+
+        available_selections = ['Todas'] + players_copy['seleccion_nacional'].unique().tolist() # Extracting the possible national teams
+
+        elected_selections = st.selectbox(
+            'Filtrar por selección',
+            options = available_selections,
+        ) # Allows the filtration by selection for each national team in the data
+
+        available_positions = ['Todas'] + players_copy['posicion'].unique().tolist() # Extracting the possible positions
+
+        elected_positions = st.selectbox(
+            'Filtrar por posición',
+            options = available_positions,
+        ) # Allows the filtration by position for each national team in the data
+
+        filtered_df = players_copy.copy()
+        
+        # Filter for national teams
+        if elected_selections != 'Todas': filtered_df = filtered_df[filtered_df['seleccion_nacional'] == elected_selections]   
+        
+        if elected_positions != 'Todas': filtered_df = filtered_df[filtered_df['posicion'] == elected_positions]
+
+        if filtered_df.empty: 
+            st.warning('No hay coincidencias para el filtrado realizado')
+        
+        else:
+            fig = px.scatter(
+                filtered_df,
+                x = 'minutos_jugados',
+                y = 'calificacion_media',
+                color = 'marcado',
+                color_discrete_map ={
+                    'Sí': 'red',
+                    'No': 'blue'
+                },
+                size = 'valor_mercado',
+                hover_data = {
+                    'nombre_jugador': True,
+                    'posicion': True
+                },
+                size_max = 12, opacity = 0.75
+                )
+
+            st.plotly_chart(fig, width='stretch')
+
+def bloxplot_graphic(events: pd.DataFrame, matches: pd.DataFrame) -> None: 
+    
+    '''
+    Creates a bloxplot that groups the yellow cards per round
+
+    input: 
+        - events: pd.DataFrame
+        - matches: pd.DataFrame
+
+    return:
+        - None
+    '''
+
+    global tab7
+
+    cards_per_round = generate_cards_per_round(events, matches)
+
+    round_order = [
+            'Group Stage', 
+            'Round of 32', 
+            'Round of 16', 
+            'Quarter-finals', 
+            'Semi-finals', 
+            'Final'
+        ]
+
+    with tab7:
+        st.header('Gráfico de Caja para la cantidad de tarjeta por ronda')
+        st.markdown('Agrupación de la cantidad de tarjetas para cada ronda del Mundial')
+        fig = px.box(
+            data_frame = cards_per_round,
+            x = 'ronda',
+            y = 'cantidad_tarjetas',
+            color = 'tarjeta',
+            color_discrete_map={
+                'Yellow Card': 'gold',
+                'Red Card': 'red'
+            },
+            hover_data = {
+                'partido': True
+            },
+            points = 'all',
+            title = 'Distribución de las tarjetas por ronda',
+            labels= {
+                'ronda': 'Ronda Torneo',
+                'cantidad_tarjetas': 'Número de Tarjetas por Partido',
+                'tarjeta': 'Color Tarjeta'
+            },
+            template = 'plotly_white',
+            category_orders={'ronda': round_order}
+
+        )
+        
+        st.plotly_chart(fig, width='stretch')
+
+
+def referee_index(events:pd.DataFrame, matches:pd.DataFrame) -> None:
+    
+    referee_interference = add_refeeree(events, matches)
+    values_index = calculate_index_per_referee(referee_interference, matches)
+
+    with tab8:
+        st.header('Índice de intervención para cada árbitro del mundial')
+        st.markdown('Se pondera de modo que: tarjeta amarilla = 1 punto; tarjeta roja = 3 puntos, VAR Review = 1 punto, Gol = 0.2 puntos')
+    
+        st.subheader('Número de partidos arbitrados por árbitro')
+        
+        fig = px.bar(
+        data_frame=values_index,
+        x="partidos_arbitrados",
+        y='arbitro_partido',
+        orientation='h',
+        color_discrete_sequence=['blue'],
+        labels={
+            'arbitro_partido': 'Árbitro',
+            'partidos_arbitrados': 'Partidos Arbitrados',
+            'indice_intervencion_medio': 'Media Intervención'
+        },
+        hover_data={
+            'valor_amarillas': True, 
+            'valor_rojas': True, 
+            'valor_var': True, 
+            'valor_goles': True
+        }
+        )
+
+        fig.add_trace(
+            go.Scatter(
+            x=values_index['partidos_arbitrados'],  # O la columna numérica que corresponda al eje X
+            y=values_index['arbitro_partido'],
+            mode='markers',
+            name='Media Intervención',
+            marker=dict(
+                color='red',      
+                size=10,        
+                symbol='circle'
+                    )
+                )
+            )
+
+        st.plotly_chart(fig, width='stretch')
+
+        fig2 = px.bar(
+                data_frame=values_index,
+                x="indice_intervencion_medio",
+                y='arbitro_partido',
+                orientation='h',
+                color_discrete_sequence=['purple'],
+                labels={
+                    'arbitro_partido': 'Árbitro',
+                    'partidos_arbitrados': 'Partidos Arbitrados',
+                    'indice_intervencion_medio': 'Media Intervención'
+                },
+                hover_data={
+                    'valor_amarillas': True, 
+                    'valor_rojas': True, 
+                    'valor_var': True, 
+                    'valor_goles': True
+                }
+                )
+
+
+        st.subheader('Índice de intervención por árbitro')
+        st.plotly_chart(fig2, width='stretch')
+
+
+
+def generate_cards_per_round(events: pd.DataFrame, matches: pd.DataFrame) -> pd.DataFrame:
+    
+    '''
+    Creates a DataFrame object with the cards, round, and game for each match
+
+    input: 
+        - events: pd.DataFrame
+        - matches: pd.DataFrame
+
+    return:
+        - pd.DataFrame
+    '''
+
+    clean_matches = matches.copy() 
+    clean_matches.reset_index(inplace=True)
+    clean_matches = clean_matches.rename(columns={'match_id':'index_partido'}) # Setting the index so the merge can be done
+
+    clean_matches['partido'] = clean_matches['seleccion_local'] + ' vs ' + clean_matches['seleccion_visitante'] # Creating a colum with the compact name of the national teams
+
+    needed_info = clean_matches[['index_partido' ,'ronda', 'partido']] # Adding only the necessary info
+    needed_info['ronda'] = needed_info['ronda'].str.strip() 
+
+    events_copy = events.copy()
+    events_with_round = pd.merge(events_copy, needed_info, on='index_partido', how='left') # Adding the round to events
+    
+
+    filtrado_tipo_eventos = (events_with_round['tipo_evento'] == 'Yellow Card') | (events_with_round['tipo_evento'] == 'Red Card') # Filtering just by red and yellow card
+    df_yellow_red = events_with_round.loc[filtrado_tipo_eventos, ['tipo_evento', 'ronda', 'partido']] # DataFrame with the yellow and red cards and the round
+    
+    cards_count = (
+        df_yellow_red.groupby(['ronda', 'partido', 'tipo_evento'])
+        .agg(cantidad_tarjetas=('tipo_evento', 'count'))
+        .reset_index()
+    )
+    
+    cards_count = cards_count.rename(columns={'tipo_evento': 'tarjeta'})
+
+    return cards_count
+
+def generate_cards_per_round(events: pd.DataFrame, matches: pd.DataFrame) -> pd.DataFrame:
+    
+    '''
+    Creates a DataFrame object with the cards, round, and game for each match
+
+    input: 
+        - events: pd.DataFrame
+        - matches: pd.DataFrame
+
+    return:
+        - pd.DataFrame
+    '''
+
+    clean_matches = matches.copy() 
+    clean_matches.reset_index(inplace=True)
+    clean_matches = clean_matches.rename(columns={'match_id':'index_partido'}) # Setting the index so the merge can be done
+
+    clean_matches['partido'] = clean_matches['seleccion_local'] + ' vs ' + clean_matches['seleccion_visitante'] # Creating a colum with the compact name of the national teams
+
+    needed_info = clean_matches[['index_partido' ,'ronda', 'partido']] # Adding only the necessary info
+    needed_info['ronda'] = needed_info['ronda'].str.strip() 
+
+    events_copy = events.copy()
+    events_with_round = pd.merge(events_copy, needed_info, on='index_partido', how='left') # Adding the round to events
+    
+
+    filtrado_tipo_eventos = (events_with_round['tipo_evento'] == 'Yellow Card') | (events_with_round['tipo_evento'] == 'Red Card') # Filtering just by red and yellow card
+    df_yellow_red = events_with_round.loc[filtrado_tipo_eventos, ['tipo_evento', 'ronda', 'partido']] # DataFrame with the yellow and red cards and the round
+    
+    cards_count = (
+        df_yellow_red.groupby(['ronda', 'partido', 'tipo_evento'])
+        .agg(cantidad_tarjetas=('tipo_evento', 'count'))
+        .reset_index()
+    )
+    
+    cards_count = cards_count.rename(columns={'tipo_evento': 'tarjeta'})
+
+    return cards_count
+
+def add_refeeree(events: pd.DataFrame, matches: pd.DataFrame) -> pd.DataFrame:
+
+    '''
+    adds all the info necesary to represent the values of the index of intervention
+
+    input: 
+        - events: pd.DataFrame
+        - matches: pd.DataFrame
+
+    return:
+        - pd.DataFrame
+
+    '''
+    
+    clean_matches = matches.copy() 
+    clean_matches.reset_index(inplace=True)
+    clean_matches = clean_matches.rename(columns={'match_id':'index_partido'}) # Setting the index so the merge can be done
+
+    clean_matches['partido'] = clean_matches['seleccion_local'] + ' vs ' + clean_matches['seleccion_visitante'] # Creating a colum with the compact name of the national teams
+    clean_matches['goles_partido'] = clean_matches['marcador_local'] + clean_matches['marcador_visitante']
+    
+    needed_info = clean_matches[['arbitro_partido' ,'partido', 'ronda', 'seleccion_local', 'seleccion_visitante', 'index_partido', 'goles_partido']] # Adding only the necessary info
+
+    events_copy = events.copy()
+    events_with_round = pd.merge(events_copy, needed_info, on='index_partido', how='left') # Adding the round to events
+
+    filtrado_tipo_eventos = (events_with_round['tipo_evento'] == 'Yellow Card') | (events_with_round['tipo_evento'] == 'Red Card') | (events_with_round['tipo_evento'] == 'Review VAR') # Filtering just by red and yellow card
+    referee_interference = events_with_round.loc[filtrado_tipo_eventos, ['index_partido','arbitro_partido' ,'partido', 'ronda', 'seleccion_local', 'seleccion_visitante', 'tipo_evento']] # DataFrame with the yellow and red cards and the round
+
+    referee_interference.reset_index(inplace=True)
+    referee_interference.drop(columns=['index'], inplace=True)
+
+    return referee_interference
+
+def calculate_index_per_referee(referee_interference: pd.DataFrame, matches: pd.DataFrame) -> pd.DataFrame:
+
+    '''
+    Calculates the index of intervention per referee
+
+    input: 
+        - events: pd.DataFrame
+        - matches: pd.DataFrame
+
+    return:
+        - pd.DataFrame
+
+    '''
+        
+    clean_matches = matches.copy()
+    
+    clean_matches['goles_partido'] = (
+        clean_matches['marcador_local'] + 
+        clean_matches['marcador_visitante']
+    )
+    
+    clean_matches.reset_index(inplace=True)
+    clean_matches = clean_matches.rename(columns={'match_id': 'index_partido'})
+
+    values_per_referee = referee_interference.groupby('arbitro_partido').agg(
+        partidos_arbitrados = ('index_partido', lambda x: x.count()),
+        valor_amarillas=('tipo_evento', lambda x: (x == 'Yellow Card').sum()),
+        valor_rojas=('tipo_evento', lambda x: (x == 'Red Card').sum() * 3),
+        valor_var=('tipo_evento', lambda x: (x == 'Review VAR').sum()), 
+    ).reset_index()
+
+    # Merging both df so we can have the goals scored for every referee 
+    temp_df = pd.merge(
+        referee_interference, 
+        clean_matches[['index_partido', 'goles_partido']], 
+        on='index_partido', 
+        how='left'
+    )
+
+    unique_matches = temp_df[['arbitro_partido', 'index_partido', 'goles_partido']].drop_duplicates(subset=['index_partido']) # Dropping any match duplicated
+    
+    goals_per_referee = (
+        unique_matches.groupby('arbitro_partido')['goles_partido']
+        .sum()
+        .mul(0.2)
+        .round(3)
+        .reset_index()
+        .rename(columns={'goles_partido': 'valor_goles'})
+    )
+
+    values_per_referee = pd.merge(values_per_referee, goals_per_referee, on='arbitro_partido', how='left')
+
+    values_per_referee['indice_intervencion_medio'] = ((
+        values_per_referee['valor_amarillas'] + 
+        values_per_referee['valor_rojas'] + 
+        values_per_referee['valor_var'] + 
+        values_per_referee['valor_goles']
+    ) / values_per_referee['partidos_arbitrados']).round(2)
+
+    return values_per_referee
