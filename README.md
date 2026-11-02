@@ -19,8 +19,7 @@ Este repositorio implementa un pipeline completo de ciencia de datos aplicado al
 
 ## 🛠️ Requisitos e Instalación
 
-Clona el repositorio e instala las dependencias necesarias:
+Instalación las dependencias necesarias:
 ```bash
-git clone <url-del-repositorio>
 pip install pandas numpy plotly streamlit requests
 ```
