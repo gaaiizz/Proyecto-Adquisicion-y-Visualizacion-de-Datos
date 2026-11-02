@@ -1,0 +1,40 @@
+from functions_match_phase_1 import read_file_semicolon, read_file_comas, add_missing_data, correct_dates, correct_minor_dates_errors
+from functions_players_phase_1 import *
+from functions_events_phase_1 import clean_up_events, add_missing_data_events
+from constants_4_matches import FILES_SEMICOLON, FILES_COMA
+import pandas as pd
+from visualizacion_bloque_2 import *
+
+
+raw_matches = read_file_semicolon(FILES_SEMICOLON[5]) # DataFrame containing the info from the matches
+raw_players = read_file_semicolon(FILES_SEMICOLON[2]) # DataFrame containing the info from the players
+raw_events = read_file_semicolon(FILES_SEMICOLON[1]) # DataFrame containing the events
+
+matches = raw_matches.copy()
+players = raw_players.copy()
+events = raw_events.copy()
+
+
+matches = add_missing_data(matches) # The data necesary is added
+matches = correct_dates(matches) # Formatting dates
+matches = correct_minor_dates_errors(matches) # Adjusting minor error in the dates
+# matches.to_excel(r'\partidosWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
+matches['fecha_partido'] = pd.to_datetime(matches['fecha_partido'])
+
+
+events = clean_up_events(events)
+events = add_missing_data_events(events)
+# events.to_excel(r'\eventosWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
+
+
+players = create_players_df(players)
+players = impute_players(players)
+players = new_index(players)
+players = format_fix_up(players)
+# players.to_excel(r'C:\Users\adria\OneDrive\Escritorio\Adquisición\Proyecto Colaborativo\salida_fase_1\jugadoresWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
+
+bubble_graphic(players)
+bloxplot_graphic(events, matches)
+referee_index(events, matches)
+
+
