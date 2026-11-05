@@ -242,7 +242,7 @@ def create_metrics(players:pd.DataFrame) -> pd.DataFrame:
     df_jugadores['tarjetas_amarillas_minuto'] = copy_players['tarjetas_amarillas'] / minutos
     df_jugadores['tarjetas_rojas_minuto'] = copy_players['tarjetas_rojas'] / minutos
 
-    df_jugadores['goles_concedidos_minuto'] = df_jugadores['goles_concedidos_minuto'].fillna(-1)
+    df_jugadores['goles_concedidos_minuto'] = df_jugadores['goles_concedidos_minuto'].fillna(0)
 
     df_jugadores['valor_mercado'] = pd.Categorical(df_jugadores['valor_mercado'])
 
