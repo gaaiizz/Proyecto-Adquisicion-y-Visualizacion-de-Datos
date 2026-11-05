@@ -10,13 +10,72 @@ st.set_page_config(
 
 st.title('Análisis 2: Rendimiento de Jugadores Clave') # Setting the title of the page
 
-tab4, tab5, tab6, tab7, tab8 = st.tabs([
-    'Gráfico de Dispersión',
-    'Gráfico de barras',
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
+    'Gráfico de Barras (Partido)',
+    'Mapa de Calor',
+    'Gráfico Circular',
+    'Gráfico de dispersión',
+    'Gráfico de barras (jugadores)',
     'Gráfico de Burbuja',
     'Gráfico de Caja', 
     'Gráfico intervención arbitral'
 ]) # Creating a tab for each graphic
+
+def bar_graphic(players: pd.DataFrame) -> None: 
+
+    '''
+    For the best 15 players based on value market plots a bar graphic 
+    with the most importan metrics based on performance and play time 
+
+    input:
+        - players: pd.DataFrame
+
+    return: 
+        - None
+    '''
+    
+    global tab5
+    
+    metrics_df = create_metrics(players) # metrics for every player
+    best_15 = metrics_df.head(15) # Obtaining just the 15 best players (based on MV)
+
+    metric_posibilities = list(metrics_df.columns) # Extracting the value names
+    metric_posibilities.remove('nombre_jugador') # Removing unnecessary values
+    metric_posibilities.remove('valor_mercado') # Removing unnecessary values
+    metric_posibilities.remove('seleccion_nacional')
+
+    with tab5:
+
+        elected_metric = st.selectbox(
+            'Métrica de Filtro',
+            options = metric_posibilities,
+            index = 0
+        )
+
+        fig = px.bar(
+            data_frame=best_15,
+            x = 'nombre_jugador',
+            y = elected_metric,
+            hover_data = [
+                'valor_mercado',
+                'seleccion_nacional',
+            ],
+            color_discrete_sequence=['blue'],
+            title = 'Métricas para los 15 mejores jugadores (según VM)',
+            template = 'plotly_white',
+            labels = {
+                'goles_minuto':'Goles / Minuto',
+                'asistencias_minuto':'Asistencia / Minuto',
+                'goles_mas_asistencias_minuto':'Goles + Asistencias / Minuto',
+                'goles_concedidos_minuto':'Goles Concedidos / Minuto',
+                'tarjetas_amarillas_minuto':'Tarjeta Amarilla / Minuto',
+                'tarjetas_rojas_minuto':'Tarjeta Roja / Minuto'
+            }
+        ) 
+
+        st.plotly_chart(fig, width='stretch')
+
+
 
 def bubble_graphic(players:pd.DataFrame) -> None:
 
@@ -67,10 +126,12 @@ def bubble_graphic(players:pd.DataFrame) -> None:
 
         filtered_df = players_copy.copy()
         
-        # Filter for national teams
-        if elected_selections != 'Todas': filtered_df = filtered_df[filtered_df['seleccion_nacional'] == elected_selections]   
+        # Filter for each option
+        if elected_positions != 'Todas' and elected_selections != 'Todas': filtered_df = filtered_df[(filtered_df['seleccion_nacional'] == elected_selections) & (filtered_df['posicion'] == elected_positions)]
+
+        elif elected_selections != 'Todas': filtered_df = filtered_df[filtered_df['seleccion_nacional'] == elected_selections]   
         
-        if elected_positions != 'Todas': filtered_df = filtered_df[filtered_df['posicion'] == elected_positions]
+        elif elected_positions != 'Todas': filtered_df = filtered_df[filtered_df['posicion'] == elected_positions]
 
         if filtered_df.empty: 
             st.warning('No hay coincidencias para el filtrado realizado')
@@ -150,6 +211,44 @@ def bloxplot_graphic(events: pd.DataFrame, matches: pd.DataFrame) -> None:
         
         st.plotly_chart(fig, width='stretch')
 
+def create_metrics(players:pd.DataFrame) -> pd.DataFrame:
+
+    '''
+    Creates all the metrics for visualizing the performance of the players
+
+    input: 
+        - players: pd.DataFrame
+    
+    return:
+        - pd.DataFrame
+    '''
+
+    copy_players = players.copy()
+    copy_players.reset_index(inplace=True) # Using numeric indexes so merge based on player's name can be done
+
+    df_jugadores = pd.DataFrame()
+    df_jugadores['nombre_jugador'] = copy_players['nombre_jugador'].copy()
+    df_jugadores['valor_mercado'] = copy_players['valor_mercado'].copy()
+    df_jugadores['seleccion_nacional'] = copy_players['seleccion_nacional'].copy()
+
+    # Evitamos divisiones por cero por seguridad
+    minutos = copy_players['minutos_jugados'].replace(0, 1)
+
+    # 1. Definir las métricas individuales por minuto solicitadas
+    df_jugadores['goles_minuto'] = copy_players['goles'] / minutos
+    df_jugadores['asistencias_minuto'] = copy_players['asistencias'] / minutos
+    df_jugadores['goles_mas_asistencias_minuto'] = (copy_players['goles'] + copy_players['asistencias']) / minutos
+    df_jugadores['goles_concedidos_minuto'] = copy_players['goles_concedidos'] / minutos
+    df_jugadores['tarjetas_amarillas_minuto'] = copy_players['tarjetas_amarillas'] / minutos
+    df_jugadores['tarjetas_rojas_minuto'] = copy_players['tarjetas_rojas'] / minutos
+
+    df_jugadores['goles_concedidos_minuto'] = df_jugadores['goles_concedidos_minuto'].fillna(-1)
+
+    df_jugadores['valor_mercado'] = pd.Categorical(df_jugadores['valor_mercado'])
+
+    df_jugadores = df_jugadores.sort_values(by='valor_mercado', ascending=False)
+
+    return df_jugadores
 
 def referee_index(events:pd.DataFrame, matches:pd.DataFrame) -> None:
     

@@ -14,7 +14,6 @@ matches = raw_matches.copy()
 players = raw_players.copy()
 events = raw_events.copy()
 
-
 matches = add_missing_data(matches) # The data necesary is added
 matches = correct_dates(matches) # Formatting dates
 matches = correct_minor_dates_errors(matches) # Adjusting minor error in the dates
@@ -36,5 +35,6 @@ players = format_fix_up(players)
 bubble_graphic(players)
 bloxplot_graphic(events, matches)
 referee_index(events, matches)
+bar_graphic(players)
 
 

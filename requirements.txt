@@ -1,0 +1,81 @@
+altair==6.3.0
+anyio==4.15.1
+asttokens @ file:///C:/Users/task_177313490604433/croot/asttokens_1773135664379/work
+attrs==26.1.0
+certifi==2026.7.22
+charset-normalizer==3.5.2
+click==8.5.0
+cloudpickle @ file:///C:/miniconda3/conda-bld/cloudpickle_1764930560721/work
+colorama @ file:///C:/Users/dev-admin/buildout/croot/colorama_1759952627215/work
+comm @ file:///C:/Users/dev-admin/buildout/croot/comm_1763637613849/work
+contourpy==1.4.0
+cycler==0.12.1
+debugpy @ file:///C:/Users/task_NPYugHE5SnSfF_1/croot/debugpy_1783355752307/work
+et_xmlfile==2.0.0
+executing @ file:///C:/Users/task_178782632006753/croot/executing_1787826450940/work
+fonttools==4.66.1
+h11==0.16.0
+httptools==0.8.0
+idna==3.20
+ipykernel @ file:///C:/Users/task_bqG17YynRsiU1_0/croot/ipykernel_1785763782607/work
+ipython @ file:///C:/Users/task_179015559838535/croot/ipython_1790155943775/work
+ipython_pygments_lexers @ file:///C:/Users/dev-admin/buildout/croot/ipython_pygments_lexers_1759956485878/work
+itsdangerous==2.2.0
+jedi @ file:///C:/Users/task_177868139722730/croot/jedi_1778681789694/work
+Jinja2==3.1.6
+joblib @ file:///C:/Users/task_179076697778638/croot/joblib_1790767048677/work
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+jupyter_client @ file:///C:/Users/task_178885721257776/croot/jupyter_client_1788857925918/work
+jupyter_core @ file:///C:/Users/dev-admin/buildout/croot/jupyter_core_1765281302918/work
+kiwisolver==1.5.1
+MarkupSafe==3.0.4
+matplotlib==3.11.2
+matplotlib-inline @ file:///C:/Users/task_Yd1i5-UpSbKmO_0/croot/matplotlib-inline_1784795496600/work
+mkl-service @ file:///C:/Users/task_179140498120809/croot/mkl-service_1791405063774/work
+mkl_fft @ file:///C:/Users/task_179139590617705/croot/mkl_fft_1791396641734/work
+mkl_random @ file:///C:/Users/task_179140494120151/croot/mkl_random_1791405094107/work
+narwhals @ file:///C:/Users/task_Ahk_fpuEQZ-ql_0/croot/narwhals_1783944194288/work
+nest-asyncio2 @ file:///C:/Users/task_e_ew0xsRQc2FO_0/croot/nest-asyncio2_1785322576754/work
+numpy==2.5.0
+openpyxl==3.1.5
+packaging==26.3
+pandas==3.0.6
+parso @ file:///C:/Users/task_177867410244795/croot/parso_1778674223314/work
+pillow==12.3.0
+platformdirs @ file:///C:/Users/task_179120560829278/croot/platformdirs_1791205690850/work
+plotly==5.24.1
+prompt_toolkit @ file:///C:/Users/task_Dzgh7DD9RTuCx_0/croot/prompt-toolkit-split_1785325200150/work
+protobuf==7.36.2
+psutil @ file:///C:/Users/task_LuKfbWNRSIiMo_0/croot/psutil_1784875544575/work
+pure_eval @ file:///C:/Users/task_179120829629084/croot/pure_eval_1791208375631/work
+pyarrow==25.0.1
+pydeck==0.9.3
+Pygments @ file:///C:/Users/task_179034416802999/croot/pygments_1790344319118/work
+pyparsing==3.3.3
+python-dateutil @ file:///C:/Users/dev-admin/buildout/croot/python-dateutil_1759954839763/work
+python-multipart==0.0.32
+pywin32 @ file:///C:/Users/task_178231514328711/croot/pywin32_1782315859793/work
+pyzmq @ file:///C:/Users/task_178939049548122/croot/pyzmq_1789390584043/work
+referencing==0.37.0
+requests==2.34.2
+rpds-py==2026.9.1
+scikit-learn @ file:///C:/Users/task_178956905444292/croot/scikit-learn_1789569460388/work
+scipy==1.18.0
+seaborn==0.13.2
+six @ file:///C:/Users/dev-admin/buildout/croot/six_1759954493303/work
+stack_data @ file:///C:/Users/dev-admin/buildout/croot/stack_data_1759957300617/work
+starlette==1.7.0
+streamlit==1.65.0
+tenacity==9.1.4
+threadpoolctl @ file:///C:/miniconda3/conda-bld/threadpoolctl_1764361788517/work
+toml==0.10.2
+tornado @ file:///C:/Users/task_179085155659780/croot/tornado_1790852167603/work
+traitlets @ file:///C:/Users/task_177874327752383/croot/traitlets_1778743391161/work
+typing_extensions @ file:///C:/Users/task_NKia6fvQRj--m_0/croot/typing_extensions_1784101066632/work
+tzdata==2026.5
+urllib3==2.8.0
+uvicorn==0.54.0
+watchdog==6.0.0
+wcwidth @ file:///C:/Users/task_cF4C9s2uTjO5v_1/croot/wcwidth_1783584599834/work
+websockets==17.2
