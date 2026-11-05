@@ -1,8 +1,17 @@
 # List containing the name of the CSV separated by semicolons
-FILES_SEMICOLON = ['2026match_lineups.csv', '2026match_register.csv', '2026player_stats.csv', '2026squads_and_players.csv', 'index_referees.csv', 'matches_mundial2026.csv', 'worldcup_venues.csv']
+FILES_SEMICOLON = ['../data/2026match_lineups.csv', 
+                '../data/2026match_register.csv', 
+                '../data/2026player_stats.csv', ''
+                '../data/2026squads_and_players.csv', 
+                '../data/index_referees.csv', 
+                '../data/matches_mundial2026.csv', 
+                '../data/worldcup_venues.csv']
 
 # List containing the name of the CSV separated by comas
-FILES_COMA = ['2001eurocopa_fem_stats.csv', '2026nationalteams.csv', 'matches_mundial202.csv', 'tournament_stages.csv']
+FILES_COMA = ['../data/2001eurocopa_fem_stats.csv', 
+            '../data/2026nationalteams.csv', 
+            '../data/matches_mundial202.csv', 
+            '../data/tournament_stages.csv']
 
 # Regex Expresions to clean the dates (capturing groups being used)
 
