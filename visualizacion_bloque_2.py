@@ -506,6 +506,18 @@ def calculate_index_per_referee(referee_interference: pd.DataFrame, matches: pd.
 
 def bar_graphic(matches: pd.DataFrame, events: pd.DataFrame):
 
+    '''
+    Creates an interactive bar chart showing the events of a selected match,
+    grouped by minute and event type, including the associated players.
+
+    input:
+        - matches: pd.DataFrame
+        - events: pd.DataFrame
+
+    return:
+        - None
+    '''
+
     with tab1:
         st.title("Análisis 1 - Ventanas de Partidos")
         st.subheader("Apartado 1 - Eventos de un partido")
@@ -538,6 +550,18 @@ def bar_graphic(matches: pd.DataFrame, events: pd.DataFrame):
 # Apartado 2
 
 def heat_map(matches: pd.DataFrame, events: pd.DataFrame):
+
+    '''
+    Creates an interactive heatmap showing the density of events throughout
+    the tournament, allowing filtering by event type and match round.
+
+    input:
+        - matches: pd.DataFrame
+        - events: pd.DataFrame
+
+    return:
+        - None
+    '''
 
     with tab2:
         st.title("Análisis 1 - Ventanas de Partidos")
@@ -572,6 +596,18 @@ def heat_map(matches: pd.DataFrame, events: pd.DataFrame):
 # Apartado 3
 
 def pie_chart(matches: pd.DataFrame, events: pd.DataFrame):
+
+    '''
+    Creates interactive pie charts showing the distribution of events
+    associated with a selected national team and its opponents.
+
+    input:
+        - matches: pd.DataFrame
+        - events: pd.DataFrame
+
+    return:
+        - None
+    '''
 
     with tab3:
 
@@ -611,6 +647,19 @@ def pie_chart(matches: pd.DataFrame, events: pd.DataFrame):
 # Apartado 4
 
 def scatter_graphic(players: pd.DataFrame):
+    
+    '''
+    Creates an interactive scatter plot comparing market value and average
+    rating for players with at least 180 minutes played. Allows filtering
+    by national team, matches played and position, and calculates the
+    Pearson correlation coefficient.
+
+    input:
+        - players: pd.DataFrame
+
+    return:
+        - None
+    '''
 
     with tab4:
 
