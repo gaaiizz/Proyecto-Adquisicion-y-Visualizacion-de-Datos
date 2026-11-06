@@ -40,6 +40,8 @@ def bar_graphic_players(players: pd.DataFrame) -> None:
     '''
     
     global tab5
+
+    
     
     metrics_df = create_metrics(players) # metrics for every player
     best_15 = metrics_df.head(15) # Obtaining just the 15 best players (based on MV)
@@ -50,6 +52,9 @@ def bar_graphic_players(players: pd.DataFrame) -> None:
     metric_posibilities.remove('seleccion_nacional')
 
     with tab5:
+
+        st.title("Análisis 2 - Rendimiento de Jugadores Clave")
+        st.subheader("Apartado 5 - Métricas de Rendimiento de Jugadores Clave")
 
         elected_metric = st.selectbox(
             'Métrica de Filtro',
@@ -112,8 +117,8 @@ def bubble_graphic(players:pd.DataFrame) -> None:
     players_copy.dropna(subset=['valor_mercado', 'seleccion_nacional', 'posicion', 'goles', 'calificacion_media', 'minutos_jugados'], inplace=True)
 
     with tab6: 
-        st.header('Gráfico de Burbuja para jugadores destacados')
-        st.markdown('Correlación entre minutos jugados, calificación media y valor de mercado')
+        st.title("Análisis 2 - Rendimiento de Jugadores Clave")
+        st.subheader("Apartado 6 - Relación selección - Minutos Jugados - Goles")
 
         available_selections = ['Todas'] + players_copy['seleccion_nacional'].unique().tolist() # Extracting the possible national teams
 
@@ -176,6 +181,8 @@ def bloxplot_graphic(events: pd.DataFrame, matches: pd.DataFrame) -> None:
 
     global tab7
 
+    
+
     cards_per_round = generate_cards_per_round(events, matches)
 
     round_order = [
@@ -188,7 +195,10 @@ def bloxplot_graphic(events: pd.DataFrame, matches: pd.DataFrame) -> None:
         ]
 
     with tab7:
-        st.header('Gráfico de Caja para la cantidad de tarjeta por ronda')
+
+        st.title("Análisis 3 - Impacto Arbitral")
+        st.subheader("Apartado 7 - Distribución de las tarjetas durante los partidos")
+
         st.markdown('Agrupación de la cantidad de tarjetas para cada ronda del Mundial')
         fig = px.box(
             data_frame = cards_per_round,
@@ -262,7 +272,8 @@ def referee_index(events:pd.DataFrame, matches:pd.DataFrame) -> None:
     values_index = calculate_index_per_referee(referee_interference, matches)
 
     with tab8:
-        st.header('Índice de intervención para cada árbitro del mundial')
+        st.title("Análisis 3 - Impacto Arbitral")
+        st.subheader("Apartado 8 - Índice de intervención para cada árbitro del mundial")
         st.markdown('Se pondera de modo que: tarjeta amarilla = 1 punto; tarjeta roja = 3 puntos, VAR Review = 1 punto, Gol = 0.2 puntos')
     
         st.subheader('Número de partidos arbitrados por árbitro')
