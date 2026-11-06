@@ -10,8 +10,8 @@ def create_players_df(players: pd.DataFrame) -> pd.DataFrame:
     """
 
     # Read the additional CSV files
-    squads_and_players = pd.read_csv("2026squads_and_players.csv", sep = ";", encoding="utf-8")
-    national_teams = pd.read_csv("2026nationalteams.csv", sep = ",", encoding="utf-8")
+    squads_and_players = pd.read_csv("../data/2026squads_and_players.csv", sep = ";", encoding="utf-8")
+    national_teams = pd.read_csv("../data/2026nationalteams.csv", sep = ",", encoding="utf-8")
 
     # Remove unnecessary or already existing columns from squads_and_players, drop duplicates, and merge with players
     squads_and_players.drop(columns=["international_goals", "player_name", "team_id", "position"], inplace=True)
