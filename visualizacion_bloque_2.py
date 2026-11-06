@@ -8,7 +8,8 @@ st.set_page_config(
     layout='wide'
     ) # Setting the streamlit page 
 
-st.title('Análisis 2: Rendimiento de Jugadores Clave') # Setting the title of the page
+# Se estaría aplicando también a mis funciones
+# st.title('Análisis 2: Rendimiento de Jugadores Clave') # Setting the title of the page
 
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
     'Gráfico de Barras (Partido)',
@@ -21,7 +22,11 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
     'Gráfico intervención arbitral'
 ]) # Creating a tab for each graphic
 
-def bar_graphic(players: pd.DataFrame) -> None: 
+def bar_graphic_players(players: pd.DataFrame) -> None: 
+    
+    '''
+    PEGA UNA PANTALLAZO EN BLANCO AL HACER UN SEGUNDO FILTRADO Y NO SE PORQUE
+    '''
 
     '''
     For the best 15 players based on value market plots a bar graphic 
@@ -80,7 +85,7 @@ def bar_graphic(players: pd.DataFrame) -> None:
 def bubble_graphic(players:pd.DataFrame) -> None:
 
     '''
-    PEGA UNA PANTALLAZO EN BLANCO AL HACER UN SEGUNDO FILTRAD O Y NO SE PORQUE
+    PEGA UNA PANTALLAZO EN BLANCO AL HACER UN SEGUNDO FILTRADO Y NO SE PORQUE
     '''
     
     global tab6
@@ -212,6 +217,7 @@ def bloxplot_graphic(events: pd.DataFrame, matches: pd.DataFrame) -> None:
         st.plotly_chart(fig, width='stretch')
 
 def create_metrics(players:pd.DataFrame) -> pd.DataFrame:
+
 
     '''
     Creates all the metrics for visualizing the performance of the players
@@ -495,44 +501,156 @@ def calculate_index_per_referee(referee_interference: pd.DataFrame, matches: pd.
     return values_per_referee
 
 
+
 # Apartado 1
 
 def bar_graphic(matches: pd.DataFrame, events: pd.DataFrame):
 
-    def format_match(match_id):
-        return f"{matches.loc[match_id, 'seleccion_local']} vs {matches.loc[match_id, 'seleccion_visitante']}"
+    with tab1:
+        st.title("Análisis 1 - Ventanas de Partidos")
+        st.subheader("Apartado 1 - Eventos de un partido")
 
-    matches_index = matches.index
+        def format_match(match_id):
+            return f"{matches.loc[match_id, 'seleccion_local']} vs {matches.loc[match_id, 'seleccion_visitante']}"
 
-    match_selected = st.selectbox(
-        "Selecciona un partido",
-        options=matches_index,
-        format_func=format_match,
-    )
+        matches_index = matches.index
+        match_selected = st.selectbox("Selecciona un partido", options=matches_index, format_func=format_match)
 
-    # Filtramos el df de events por aquellas filas que hacen referencia al partido elegido
-    match_events = events[events["index_partido"] == match_selected]
+        # Filtramos el df de events por aquellas filas que hacen referencia al partido elegido
+        match_events = events[events["index_partido"] == match_selected]
 
-    # Hacemos un gropuby con respecto a las columnas del minuto y el tipo de evento y calculamos el número de veces que se repite cada evento, seguidamente cremos una columna de los jugadores asociados a cada grupo separados por comas para no perder esta info
-    events_count = (match_events.groupby(["minuto_evento", "tipo_evento"], as_index = False).
-                    agg(cantidad=("nombre_jugador", "size"), jugadores=("nombre_jugador", lambda x: ", ".join(x.dropna().astype(str))))
-)
+        # Hacemos un groupby con respecto al minuto y tipo de evento, calculamos su cantidad y conservamos los jugadores asociados
+        events_count = (match_events.groupby(["minuto_evento", "tipo_evento"], as_index=False).
+                        agg(cantidad=("nombre_jugador", "size"), jugadores=("nombre_jugador", lambda x: ", ".join(x.dropna().astype(str))))
+        )
 
-    fig = px.bar(events_count, x = 'minuto_evento', y = 'cantidad', color = 'tipo_evento', hover_name = "Jugador", hover_data =['jugadores', 'minuto_evento'], barmode="group")
+        fig = px.bar(events_count,
+                    x='minuto_evento',
+                    y='cantidad',
+                    color='tipo_evento',
+                    hover_data=['jugadores', 'minuto_evento'],
+                    barmode="group"
+        )
 
-    st.plotly_chart(fig)
+        st.plotly_chart(fig)
 
 
 # Apartado 2
 
 def heat_map(matches: pd.DataFrame, events: pd.DataFrame):
-    events_selected = st.multiselect("Selecciona los evento/s", options = events["tipo_evento"].unique(), default = events["tipo_evento"].unique())
-    rounds_selected = st.multiselect("Selecciona la ronda/s", options = matches["ronda"].unique(), default = matches['ronda'].unique())
 
-    events_matches_df = events.merge(matches, left_on = "index_partido", right_index= True, how = "left")
-    mask = events_matches_df["tipo_evento"].isin(events_selected) & events_matches_df["ronda"].isin(rounds_selected)
-    events_matches_filtered = events_matches_df[mask]
+    with tab2:
+        st.title("Análisis 1 - Ventanas de Partidos")
+        st.subheader("Apartado 2 - Densidad de eventos")
 
-    fig = px.density_heatmap(events_matches_filtered, x = 'minuto_evento', y = 'tipo_evento', histfunc = "count", nbinsx = 5, color_continuous_scale = "Viridis")
+        events_selected = st.multiselect("Selecciona los evento/s", options=events["tipo_evento"].unique(), default=events["tipo_evento"].unique())
+        rounds_selected = st.multiselect("Selecciona la ronda/s", options=matches["ronda"].unique(), default=matches["ronda"].unique())
 
-    st.plotly_chart(fig)
+        events_matches_df = events.merge(matches, left_on="index_partido", right_index=True, how="left")
+
+        mask = (events_matches_df["tipo_evento"].isin(events_selected) & events_matches_df["ronda"].isin(rounds_selected))
+        events_matches_filtered = events_matches_df[mask].copy()
+
+        fig = px.density_heatmap(
+            events_matches_filtered,
+            x="minuto_evento",
+            y="tipo_evento",
+            histfunc="count",
+            nbinsx=8,
+            color_continuous_scale="Viridis",
+            labels={
+                "minuto_evento": "Minuto del partido",
+                "tipo_evento": "Tipo de evento",
+                "count": "Número de eventos"
+            },
+            title="Densidad de eventos durante el Mundial 2026"
+        )
+
+        st.plotly_chart(fig)
+
+
+# Apartado 3
+
+def pie_chart(matches: pd.DataFrame, events: pd.DataFrame):
+
+    with tab3:
+
+        st.title("Análisis 1 - Ventanas de Partidos")
+        st.subheader("Apartado 3 - Distribución de eventos por selección")
+
+        teams = pd.concat([matches["seleccion_local"], matches["seleccion_visitante"]]).dropna().unique()
+        team_selected = st.selectbox("Selecciona una selección", options=sorted(teams))
+
+        # Hacemos un merge de los dfs para trabajar con un único df
+        events_matches_df = events.merge(matches, left_on="index_partido", right_index=True, how="left")
+
+        # Filtramos las entradas que correspondan a la selección elegida, teniendo en cuenta que puede ser local o visitante
+        mask = ((events_matches_df["seleccion_local"] == team_selected) | (events_matches_df["seleccion_visitante"] == team_selected))
+        team_events = events_matches_df[mask].copy()
+
+        # Clasificando los eventos según si son a favor o en contra de la selección elegida (es decir, si se refieren a ella o a su rival)
+        team_events["sentido_evento"] = "En contra"
+        team_events.loc[team_events["seleccion_evento"] == team_selected, "sentido_evento"] = "A favor"
+
+        events_count = (team_events.groupby(["tipo_evento", "sentido_evento"], as_index=False).agg(cantidad=("tipo_evento", "size")))
+
+        # Creamos el gráfico circular
+        for sentido in ["A favor", "En contra"]:
+            events_filtered = events_count[events_count["sentido_evento"] == sentido]
+
+            fig = px.pie(
+                events_filtered,
+                names="tipo_evento",
+                values="cantidad",
+                title=f"{team_selected} - Eventos {sentido.lower()}"
+            )
+
+            st.plotly_chart(fig)
+
+
+# Apartado 4
+
+def scatter_graphic(players: pd.DataFrame):
+
+    with tab4:
+
+        st.title("Análisis 2 - Rendimiento de Jugadores Clave")
+        st.subheader("Apartado 4 - Valor de mercado vs Calificación media")
+
+        # Filtramos los jugadores que han disputado al menos 180 minutos
+        players_filtered = players[players["minutos_jugados"] >= 180].copy()
+
+        teams_selected = st.multiselect("Selecciona las selecciones", options=sorted(players_filtered["seleccion_nacional"].dropna().unique()), default=sorted(players_filtered["seleccion_nacional"].dropna().unique()))
+        matches_selected = st.multiselect("Selecciona los partidos jugados", options=sorted(players_filtered["partidos_jugados"].dropna().unique()), default=sorted(players_filtered["partidos_jugados"].dropna().unique()))
+        positions_selected = st.multiselect("Selecciona las posiciones", options=players_filtered["posicion"].dropna().unique(), default=players_filtered["posicion"].dropna().unique())
+
+        # Filtramos los jugadores según las opciones seleccionadas
+        mask = (players_filtered["seleccion_nacional"].isin(teams_selected) & players_filtered["partidos_jugados"].isin(matches_selected) & players_filtered["posicion"].isin(positions_selected))
+        players_filtered = players_filtered[mask].copy()
+
+        # Eliminamos los valores ausentes de las variables del gráfico
+        players_filtered.dropna(subset=["valor_mercado", "calificacion_media"], inplace=True)
+
+        # Recuperamos el nombre del jugador como columna
+        players_filtered.reset_index(inplace=True)
+
+        # Creamos el gráfico de dispersión
+        fig = px.scatter(
+            players_filtered,
+            x="valor_mercado",
+            y="calificacion_media",
+            color="posicion",
+            hover_name="nombre_jugador",
+            hover_data=["seleccion_nacional", "minutos_jugados", "partidos_jugados"],
+            title="Valor de mercado vs Calificación media",
+            labels={
+                "valor_mercado": "Valor de mercado (€)",
+                "calificacion_media": "Calificación media",
+                "posicion": "Posición"
+            }
+        )
+
+        st.plotly_chart(fig, width="stretch")
+
+        correlation = players_filtered["valor_mercado"].corr(players_filtered["calificacion_media"])
+        st.write("Correlación de Pearson:", round(correlation, 3))

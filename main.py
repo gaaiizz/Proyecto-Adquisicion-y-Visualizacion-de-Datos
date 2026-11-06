@@ -32,9 +32,11 @@ players = new_index(players)
 players = format_fix_up(players)
 # players.to_excel(r'C:\Users\adria\OneDrive\Escritorio\Adquisición\Proyecto Colaborativo\salida_fase_1\jugadoresWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
 
+bar_graphic(matches, events)
+heat_map(matches, events)
+pie_chart(matches, events)
+scatter_graphic(players)
 bubble_graphic(players)
 bloxplot_graphic(events, matches)
 referee_index(events, matches)
-bar_graphic(players)
-
-
+bar_graphic_players(players)
