@@ -394,3 +394,46 @@ def calculate_index_per_referee(referee_interference: pd.DataFrame, matches: pd.
     ) / values_per_referee['partidos_arbitrados']).round(2)
 
     return values_per_referee
+
+
+# Apartado 1
+
+def bar_graphic(matches: pd.DataFrame, events: pd.DataFrame):
+
+    def format_match(match_id):
+        return f"{matches.loc[match_id, 'seleccion_local']} vs {matches.loc[match_id, 'seleccion_visitante']}"
+
+    matches_index = matches.index
+
+    match_selected = st.selectbox(
+        "Selecciona un partido",
+        options=matches_index,
+        format_func=format_match,
+    )
+
+    # Filtramos el df de events por aquellas filas que hacen referencia al partido elegido
+    match_events = events[events["index_partido"] == match_selected]
+
+    # Hacemos un gropuby con respecto a las columnas del minuto y el tipo de evento y calculamos el número de veces que se repite cada evento, seguidamente cremos una columna de los jugadores asociados a cada grupo separados por comas para no perder esta info
+    events_count = (match_events.groupby(["minuto_evento", "tipo_evento"], as_index = False).
+                    agg(cantidad=("nombre_jugador", "size"), jugadores=("nombre_jugador", lambda x: ", ".join(x.dropna().astype(str))))
+)
+
+    fig = px.bar(events_count, x = 'minuto_evento', y = 'cantidad', color = 'tipo_evento', hover_name = "Jugador", hover_data =['jugadores', 'minuto_evento'], barmode="group")
+
+    st.plotly_chart(fig)
+
+
+# Apartado 2
+
+def heat_map(matches: pd.DataFrame, events: pd.DataFrame):
+    events_selected = st.multiselect("Selecciona los evento/s", options = events["tipo_evento"].unique(), default = events["tipo_evento"].unique())
+    rounds_selected = st.multiselect("Selecciona la ronda/s", options = matches["ronda"].unique(), default = matches['ronda'].unique())
+
+    events_matches_df = events.merge(matches, left_on = "index_partido", right_index= True, how = "left")
+    mask = events_matches_df["tipo_evento"].isin(events_selected) & events_matches_df["ronda"].isin(rounds_selected)
+    events_matches_filtered = events_matches_df[mask]
+
+    fig = px.density_heatmap(events_matches_filtered, x = 'minuto_evento', y = 'tipo_evento', histfunc = "count", nbinsx = 5, color_continuous_scale = "Viridis")
+
+    st.plotly_chart(fig)
