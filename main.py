@@ -17,20 +17,20 @@ events = raw_events.copy()
 matches = add_missing_data(matches) # The data necesary is added
 matches = correct_dates(matches) # Formatting dates
 matches = correct_minor_dates_errors(matches) # Adjusting minor error in the dates
-# matches.to_excel(r'\partidosWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
+matches.to_excel(r'C:\Users\adria\OneDrive\Escritorio\Adquisición\Proyecto Colaborativo\entregas\bloque1\salida_fase_1\partidosWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
 matches['fecha_partido'] = pd.to_datetime(matches['fecha_partido'])
 
 
 events = clean_up_events(events)
 events = add_missing_data_events(events)
-# events.to_excel(r'\eventosWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
+events.to_excel(r'C:\Users\adria\OneDrive\Escritorio\Adquisición\Proyecto Colaborativo\entregas\bloque1\salida_fase_1\eventosWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
 
 
 players = create_players_df(players)
 players = impute_players(players)
 players = new_index(players)
 players = format_fix_up(players)
-# players.to_excel(r'C:\Users\adria\OneDrive\Escritorio\Adquisición\Proyecto Colaborativo\salida_fase_1\jugadoresWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
+players.to_excel(r'C:\Users\adria\OneDrive\Escritorio\Adquisición\Proyecto Colaborativo\entregas\bloque1\salida_fase_1\jugadoresWC26.xlsx') # Example for the Execution (is missing the actual route for the file)
 
 bar_graphic(matches, events)
 heat_map(matches, events)

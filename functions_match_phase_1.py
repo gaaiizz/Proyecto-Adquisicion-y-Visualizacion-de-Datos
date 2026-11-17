@@ -175,6 +175,8 @@ def add_missing_data(matches:pd.DataFrame) -> pd.DataFrame:
     matches['prorroga'] = matches['prorroga'].replace('AET', 'Sí')
     matches['prorroga'] = matches['prorroga'].replace('Penalties', 'Sí')
 
+    matches.loc[matches['arbitro_partido'].isna(), 'arbitro_partido'] = 'César Ramos'
+
     return matches
 
 
