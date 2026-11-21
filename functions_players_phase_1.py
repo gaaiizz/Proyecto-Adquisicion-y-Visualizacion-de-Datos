@@ -14,10 +14,13 @@ def create_players_df(players: pd.DataFrame) -> pd.DataFrame:
     national_teams = pd.read_csv("../data/2026nationalteams.csv", sep = ",", encoding="utf-8")
 
     # Remove unnecessary or already existing columns from squads_and_players, drop duplicates, and merge with players
-    squads_and_players.drop(columns=["international_goals", "player_name", "team_id", "position"], inplace=True)
+    squads_and_players.drop(columns=["international_goals", "team_id", "position"], inplace=True)
     squads_and_players.drop_duplicates(inplace=True)
     players = pd.merge(players, squads_and_players, on="player_id", how="left")
-    
+
+    # We create a column with the names of the dataframe squads_and_players which doesn't contain strange characters
+    players["player_name"] = players["player_name_y"]
+    players.drop(columns= ["player_name_x", "player_name_y"], inplace= True)
 
     # Remove unnecessary or already existing columns from national_teams, drop duplicates, and merge with players
     national_teams.drop(columns=["fifa_code", "group_letter", "confederation", "fifa_ranking_pre_tournament", "elo_rating", "manager_name"], inplace=True)
@@ -208,7 +211,6 @@ def impute_calificacion_media_by_regress(players: pd.DataFrame) -> pd.DataFrame:
     Return: pd.DataFrame
     """
 
-
     # Split the DataFrame according to player positions
     forwards = players.loc[players["posicion"] == "FWD"].copy() 
     defenders = players.loc[players["posicion"] == "DEF"].copy()
@@ -225,6 +227,8 @@ def impute_calificacion_media_by_regress(players: pd.DataFrame) -> pd.DataFrame:
     players = imputeMID_by_regress(players, midfielders, player_columns)
     players = imputeGK_by_regress(players, goalkeepers, goalkeeper_columns)
 
+    # We ensure that the players who hasn't played have a 0 rating
+    players.loc[players["minutos_jugados"] == 0, "calificacion_media"] = 0
 
     return players
 
