@@ -190,6 +190,9 @@ def add_missing_data(matches:pd.DataFrame) -> pd.DataFrame:
     matches.rename(columns={'away_penalty_score': 'penalty_visitante'}, inplace=True)
     matches.rename(columns={'referee_name': 'arbitro_partido'}, inplace=True)
 
+    # Removing leading and trailing spaces from stage names
+    matches['ronda'] = matches['ronda'].str.strip()
+
     # Ensuring the sails are in capital letters
     matches['pais_partido'] = matches['pais_partido'].str.upper()
 
@@ -409,36 +412,33 @@ def clean_up_events(events:pd.DataFrame) -> pd.DataFrame:
 
     print(f'Events original size: {events.shape}')
 
-    events = events.drop_duplicates() # Deleting the exact duplicates
+    events = events.drop_duplicates().copy() # Deleting the exact duplicates
 
-    events.loc[(events['minute'] < 0) | (events['minute'] > 130)] = np.nan # Setting to NaN minute register impossible
-    events['minute'] = events['minute'].interpolate(method='linear') # Interpolating using the mean of the neighbours
-    events['minute'] = events['minute'].round(0)
+    # Dropping incomplete events that cannot be assigned to a player or match
+    events = events.dropna(subset=['player_id', 'team_id', 'match_id'])
+    events = delete_duplicate_entries(events)
 
-    # Filling with the previous if the minute is less than 90 match ID
-    mask_menos_90 = events['minute'].shift(1) < 120
-    events.loc[mask_menos_90, 'match_id'] = events['match_id'].ffill()
+    # Setting only invalid minutes to NaN
+    events.loc[(events['minute'] < 0) | (events['minute'] > 130), 'minute'] = np.nan
 
-    # Filling with the following match ID
-    events['match_id'] = events['match_id'].bfill()
+    # Interpolating minutes within each match in event order
+    events = events.sort_values(['match_id', 'event_id'])
+    events['minute'] = events.groupby('match_id')['minute'].transform(
+        lambda x: x.interpolate(method='linear', limit_direction='both')
+    ).round(0)
 
-    events = delete_duplicate_entries(events) # Deleting entries with more than an entry
+    events.loc[events['event_id'] < 0, 'event_id'] = np.nan
+    events['event_id'] = events['event_id'].interpolate(method='linear')
 
-    events.loc[events['event_id'] < 0, 'event_id'] = np.nan # Setting to NaN any negative event id
-
-    events['event_id'] = events['event_id'].interpolate(method='linear') # Interpolating using the mean of the neighbours
-
-    events['event_type'] = events['event_type'].fillna(events['event_type'].mode()[0]) # Filling the event nules using the mode
-
-    events = events.dropna(subset=['player_id']) # Dropping the nule values of the player_id (2%)
-
-    events = events.dropna(subset=['team_id']) # Dropping the nule values of the team_id (2%)
+    # Standardizing VAR event names before filling missing values
+    events['event_type'] = events['event_type'].str.strip().replace({'Review VAR': 'VAR Review'})
+    events['event_type'] = events['event_type'].fillna(events['event_type'].mode()[0])
 
     print(f'Events after clean-up size: {events.shape}')
 
     return events
 
-def delete_duplicate_entries(events: pd.DataFrame) -> None:
+def delete_duplicate_entries(events: pd.DataFrame) -> pd.DataFrame:
 
     """
     Goal: Delete the exact duplicates from a DataFrame
@@ -456,7 +456,7 @@ def delete_duplicate_entries(events: pd.DataFrame) -> None:
 
         # Searching for invalid minute range
         invalid = filas_del_evento[
-            (filas_del_evento['minute'] < 0) | (filas_del_evento['minute'] > 120)
+            (filas_del_evento['minute'] < 0) | (filas_del_evento['minute'] > 130)
         ]
 
         # Delating the invalid rows by index
@@ -539,6 +539,7 @@ def create_players_df(players: pd.DataFrame) -> pd.DataFrame:
     national_teams.dropna(subset=["team_id"], inplace=True) # Remove rows without a team ID because this column is used for the merge
     players = pd.merge(players, national_teams, on="team_id", how="left", indicator = True)
     print(players['_merge'].value_counts())
+    players.drop(columns=['_merge'], inplace=True)
     
 
     # Rename the columns 
@@ -576,9 +577,10 @@ def impute_market_value_bymean(players: pd.DataFrame) -> pd.DataFrame:
     Return: pd.DataFrame
     """
 
-    print("-Valores ausentes en valor mercado antes de la imputación:", players["valor_mercado"].isna().sum())
+    # Treating zero market values as missing values
+    players['valor_mercado'] = players['valor_mercado'].replace(0, np.nan)
 
-    # players[players['valor_mercado'] == 0] = np.nan
+    print("-Valores ausentes en valor mercado antes de la imputación:", players["valor_mercado"].isna().sum())
     
     national_team_means = players.groupby("seleccion_nacional")["valor_mercado"].transform("mean")
     players["valor_mercado"] = players["valor_mercado"].fillna(national_team_means)
@@ -726,6 +728,9 @@ def impute_calificacion_media_by_regress(players: pd.DataFrame) -> pd.DataFrame:
     Return: pd.DataFrame
     """
 
+    # Treating zero average ratings as missing values
+    players['calificacion_media'] = players['calificacion_media'].replace(0, np.nan)
+
     print("-Valores ausentes en calificacion_media antes de la imputacion", players["calificacion_media"].isna().sum())
 
     # Split the DataFrame according to player positions
@@ -781,6 +786,24 @@ def impute_players(players: pd.DataFrame) -> pd.DataFrame:
 
     # We do not fill the remaining missing saves and goals_conceded values, as grouping by position shows
     # that the missing values belong to outfield players, which makes sense because these statistics are associated with goalkeepers.
+
+    # Estimating missing shots using a separate model for each position
+    for position in players['posicion'].dropna().unique():
+        position_players = players.loc[(players['posicion'] == position) & (players['minutos_jugados'] > 0)]
+        training_data = position_players.dropna(subset=['minutos_jugados', 'tiros'])
+        missing_rows = position_players.loc[position_players['tiros'].isna()]
+
+        if not missing_rows.empty and not training_data.empty:
+            if position == 'GK':
+                # Minutes have a weak relationship with shots for goalkeepers
+                predictions = training_data['tiros'].median()
+            else:
+                x = training_data[['minutos_jugados']]
+                y = training_data['tiros']
+                model = LinearRegression().fit(x, y)
+                predictions = model.predict(missing_rows[['minutos_jugados']])
+
+            players.loc[missing_rows.index, 'tiros'] = np.maximum(0, np.round(predictions))
 
     # Fill missing player market values using the mean of their national team
     players = impute_market_value_bymean(players)
