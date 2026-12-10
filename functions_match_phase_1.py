@@ -24,9 +24,6 @@ def read_file_comas(file:str) -> 'pd.DataFrame':
 
     return pd.read_csv(file, delimiter = ',', encoding='utf-8') 
 
-def draw_histogram(df:pd.DataFrame) -> None:
-    pass
-
 def add_missing_data(matches:pd.DataFrame) -> pd.DataFrame:
 
     '''
@@ -64,7 +61,6 @@ def add_missing_data(matches:pd.DataFrame) -> pd.DataFrame:
     matches['referee_id'] = matches['referee_id'].astype('int')
     matches['away_penalty_score'] = matches['away_penalty_score'].astype('int')
     matches['home_penalty_score'] = matches['home_penalty_score'].astype('int')
-    
 
     # To extract the city and the country of a match, is needed the world cup venues, 
     wc_venues = read_file_semicolon(FILES_SEMICOLON[-1])
