@@ -6,6 +6,9 @@ import pandas as pd
 from visualizacion_bloque_2 import *
 from apis_code import *
 
+BASE_URL = 'https://api.football-data.org/v4'
+BIG_FIVE = {'PD': 'La Liga', 'PL': 'Premier League', 'BL1': 'Bundesliga',
+            'SA': 'Serie A', 'FL1': 'Ligue 1'}
 
 raw_matches = read_file_semicolon(FILES_SEMICOLON[5]) # DataFrame containing the info from the matches
 raw_players = read_file_semicolon(FILES_SEMICOLON[2]) # DataFrame containing the info from the players
@@ -45,4 +48,9 @@ bar_graphic_players(players)
 url = "https://v3.football.api-sports.io/players/profiles"
 api_key = {'x-apisports-key': '6a9bea600fa6951622ae30574247ec4f'}
 
-extract_birthdates(url, api_key)
+url = f'{BASE_URL}/competitions/WC/teams'
+api_key = {'X-Auth-Token': getpass('football-data.org token: ')}
+
+df_wc = extract_birthdates(url, api_key)
+df_leagues = extract_league_players(api_key)
+df_leagues_wc, table, history = analyse_leagues(df_wc, df_leagues)
