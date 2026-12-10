@@ -4,6 +4,7 @@ from functions_events_phase_1 import clean_up_events, add_missing_data_events
 from constants_4_matches import FILES_SEMICOLON, FILES_COMA
 import pandas as pd
 from visualizacion_bloque_2 import *
+from apis_code import *
 
 
 raw_matches = read_file_semicolon(FILES_SEMICOLON[5]) # DataFrame containing the info from the matches
@@ -40,3 +41,8 @@ bubble_graphic(players)
 bloxplot_graphic(events, matches)
 referee_index(events, matches)
 bar_graphic_players(players)
+
+url = "https://v3.football.api-sports.io/players/profiles"
+api_key = {'x-apisports-key': '6a9bea600fa6951622ae30574247ec4f'}
+
+extract_birthdates(url, api_key)

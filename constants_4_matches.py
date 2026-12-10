@@ -33,3 +33,75 @@ CORRECTION_REGEX = [
     r'(2026)-(1[0-2])-(\d{2})',
     r'(2026)-(06|07)-(\d)$'
 ]
+
+WORLD_CUP_TEAMS = {
+    # Group A
+    "Mexico",
+    "Czech Republic",
+    "Czechia",
+    "South Africa",
+    "South Korea",
+    "Korea Republic",
+    # Group B
+    "Canada",
+    "Bosnia and Herzegovina",
+    "Qatar",
+    "Switzerland",
+    # Group C
+    "Brazil",
+    "Haiti",
+    "Morocco",
+    "Scotland",
+    # Group D
+    "Australia",
+    "Paraguay",
+    "Turkey",
+    "Türkiye",
+    "United States",
+    "USA",
+    # Group E
+    "Curacao",
+    "Curaçao",
+    "Ecuador",
+    "Germany",
+    "Ivory Coast",
+    "Côte d'Ivoire",
+    # Group F
+    "Japan",
+    "Netherlands",
+    "Sweden",
+    "Tunisia",
+    # Group G
+    "Belgium",
+    "Egypt",
+    "Iran",
+    "IR Iran",
+    "New Zealand",
+    # Group H
+    "Cape Verde",
+    "Cabo Verde",
+    "Saudi Arabia",
+    "Spain",
+    "Uruguay",
+    # Group I
+    "France",
+    "Iraq",
+    "Norway",
+    "Senegal",
+    # Group J
+    "Algeria",
+    "Argentina",
+    "Austria",
+    "Jordan",
+    # Group K
+    "Colombia",
+    "DR Congo",
+    "Congo DR",
+    "Portugal",
+    "Uzbekistan",
+    # Group L
+    "Croatia",
+    "England",
+    "Ghana",
+    "Panama",
+}
